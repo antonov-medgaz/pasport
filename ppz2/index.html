@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Станция газоснабжения лазерной резки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: инженерный паспорт объекта для оператора и заказчика
+   IDEA: заводская табличка станции + фотоальбом узлов
+   PICTURE: листаемая галерея реальных узлов станции
+   COLOUR and TYPE: фирменный синий #0b4f6c, жёлтый акцент; PT Sans
+   LAYOUT: шапка-табличка, галерея, параметры, инструкции, авария, контакты */
+:root{color-scheme:light;--bg:#fff;--ink:#10202a;--mut:#4a5560;--brand:#0b4f6c;--b2:#dbe9ef;--line:#cfdbe1;--card:#f3f5f6;--acc:#f3da0b;--red:#a3221c;--redbg:#fbeceb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--brand);color:#fff}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em;text-decoration:none}
+.brand small{display:block;font-weight:400;opacity:.8;font-size:13px;letter-spacing:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:15px;opacity:.9}
+.plate{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "PT Sans Narrow","PT Sans",sans-serif;margin:0 0 10px;text-wrap:balance}
+.sub{opacity:.88;max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}.tag b{color:var(--acc)}
+.spec{border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:14px 16px;font-size:14px}
+.spec div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.25)}.spec div:last-child{border:0}.spec span{opacity:.8}
+h2{font:700 26px/1.15 "PT Sans",sans-serif;margin:0 0 6px;color:var(--brand)}
+.hint{color:var(--mut);font-size:15px;margin:0 0 12px}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:none;width:min(320px,78vw);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:var(--b2)}
+.gal figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.gnav{display:flex;gap:8px;margin-top:8px}
+.gnav button{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font:700 18px "PT Sans";cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{color:var(--mut);font-size:13px}
+td.n{font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+video{width:100%;max-width:360px;border-radius:14px;background:#000;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--acc);color:#10202a;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.btn:focus-visible,.gnav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.alarm{background:var(--redbg);border-left:6px solid var(--red);border-radius:12px;padding:18px 20px}
+.alarm h2{color:var(--red)}.alarm ol{margin:8px 0 0;padding-left:22px}.alarm li{margin:5px 0}
+.contact{background:var(--brand);color:#fff;border-radius:14px;padding:20px}
+.big{font:700 clamp(26px,4vw,34px)/1.1 "PT Sans",sans-serif;white-space:nowrap}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:860px){.two,.plate{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <a class="brand" href="../"><svg width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12"/><path d="M60 8 A52 52 0 0 1 112 60" fill="none" stroke="#f3da0b" stroke-width="12"/><path d="M36 91 L60 30 L84 91" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><path d="M45 60 L45 77 L60 68.5Z M75 60 L75 77 L60 68.5Z" fill="#10202a" stroke="#0b4f6c" stroke-width="2.5"/></svg><div>АНТОНОВ<small>медицинские газы</small></div></a>
+    <a class="back" href="../#objects">Все объекты</a>
+  </div>
+  <div class="plate">
+    <div>
+      <h1>Станция газоснабжения лазерной резки</h1>
+      <div class="sub">Производственная площадка, Чуйская область. Кислород и азот от криогенных сосудов с испарителями, сжатый воздух 16 бар, медные магистрали к двум станкам лазерной резки.</div>
+      <div class="tags"><span class="tag"><b>O₂</b> 15 бар</span><span class="tag"><b>N₂</b> 30 бар</span><span class="tag"><b>AIR</b> 16 бар</span><span class="tag">199 м магистралей</span></div>
+    </div>
+    <div class="spec">
+      <div><span>Год</span><b>2026</b></div>
+      <div><span>Документ</span><b>ППЗ-2-ИЭ</b></div>
+      <div><span>Нормы</span><b>ФНП ПРВ, ТР ТС 032/2013</b></div>
+      <div><span>Монтаж и сервис</span><b>ИП Антонов Д.А.</b></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Узлы станции</h2>
+  <p class="hint">Листайте фото вбок.</p>
+  <div class="gal" id="gal"></div>
+  <div class="gnav"><button id="gp" aria-label="Назад">‹</button><button id="gn" aria-label="Дальше">›</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Параметры на станок</h2>
+    <table>
+      <thead><tr><th>Газ</th><th>Давление</th><th>Источник</th></tr></thead>
+      <tbody>
+        <tr><td>Кислород O₂</td><td class="n">15 бар</td><td>криогенный сосуд с испарителем и редуктором</td></tr>
+        <tr><td>Азот N₂</td><td class="n">30 бар</td><td>криогенная ёмкость 0,5 м³ с испарителем</td></tr>
+        <tr><td>Сжатый воздух</td><td class="n">16 бар</td><td>компрессорная станция, осушитель, фильтры</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">Газы подаются поочерёдно на один из двух станков. На каждом станке узел: кран, фильтр, манометр.</p>
+  </div>
+  <div class="alarm">
+    <h2>Утечка, пожар, авария</h2>
+    <ol>
+      <li>Закройте выходной вентиль сосуда или кран линии.</li>
+      <li>Остановите станок и проветрите помещение.</li>
+      <li>Не подтягивайте соединения под давлением, не касайтесь обмерзших труб.</li>
+      <li>Пожар — звоните <b>101</b>.</li>
+      <li>Сообщите в сервис: <b>+996 550 621 760</b>.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Инструкции</h2>
+    <p class="hint">Видеоинструкция по работе станции, 3 минуты.</p>
+    <video src="video.mp4" poster="img/poster.jpg" controls playsinline preload="none"></video>
+    <div class="btns"><a class="btn" href="instrukciya.pdf" target="_blank" rel="noopener">Инструкция по эксплуатации, PDF</a></div>
+    <p class="hint" style="margin-top:8px">15 страниц · открывается на телефоне, можно скачать и распечатать</p>
+  </div>
+  <div class="contact">
+    <div style="opacity:.85">Заправка O₂ и N₂, сервис, расходники</div>
+    <div class="big">+996 550 621 760</div>
+    <div style="opacity:.85;margin-top:4px">WhatsApp · Telegram · Saizel50@gmail.com</div>
+    <div class="btns">
+      <a class="btn" href="https://wa.me/996550621760?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A1%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F%20%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B9%20%D1%80%D0%B5%D0%B7%D0%BA%D0%B8%3A%20">Написать в WhatsApp</a>
+      <a class="btn ghost" href="https://t.me/+996550621760">Telegram</a>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">ИП Антонов Д.А. · +996 550 621 760 · Saizel50@gmail.com</div></footer>
+<script>
+{
+const G=[['overview','Площадка под навесом: сосуды O₂ и N₂'],['n2_vap2','Ёмкость азота с испарителем'],['o2_top','Арматура сосуда кислорода'],['o2_reg','Редуктор и манометр кислорода'],['c16_unit','Компрессорная станция 16 бар'],['dryer','Осушитель сжатого воздуха'],['filters3','Ступени фильтрации воздуха'],['hmi','Панель управления компрессора'],['drop2','Опуски к станку: кран на каждой линии'],['overview2','Общий вид площадки']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gal=document.getElementById('gal');
+gal.innerHTML=G.map(([f,c])=>`<figure><img src="img/${esc(f)}.jpg" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+const step=d=>gal.scrollBy({left:d*(gal.querySelector('figure').offsetWidth+12),behavior:'smooth'});
+document.getElementById('gp').onclick=()=>step(-1);document.getElementById('gn').onclick=()=>step(1);
+gal.tabIndex=0;gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+}
+</script>
+</body>
+</html>
