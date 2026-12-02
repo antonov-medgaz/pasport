@@ -169,7 +169,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)retur
 list.addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('.obj');if(b)pick(b.dataset.id)});list.addEventListener('keydown',e=>{const b=e.target.closest('.obj');if(b&&(e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();pick(b.dataset.id)}});
 render();
 if(window.L){
-  map=L.map('map',{scrollWheelZoom:false}).setView([42.6,75.2],8);
+  map=L.map('map',{scrollWheelZoom:false}).setView([42.6,75.2],8);map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
   O.forEach(o=>{mk[o.id]=L.marker([o.lat,o.lng],{icon:icon(false)}).bindPopup(`<b>${esc(o.t)}</b><br>${esc(o.c)} · ${o.gas.map(esc).join(', ')}${o.qr?`<br><a href="${esc(o.qr)}">Открыть паспорт системы</a>`:''}`).addTo(map);
     mk[o.id].on('click',()=>pick(o.id))});
