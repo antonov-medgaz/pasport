@@ -50,6 +50,31 @@ video{width:100%;max-width:360px;border-radius:14px;background:#000;display:bloc
 .contact{background:var(--brand);color:#fff;border-radius:14px;padding:20px}
 .big{font:700 clamp(26px,4vw,34px)/1.1 "PT Sans",sans-serif;white-space:nowrap}
 footer{color:var(--mut);font-size:13px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.fig svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}.node:focus{outline:none}
+.node rect{fill:#fff;stroke:var(--line);stroke-width:2;transition:stroke .2s,fill .2s}
+.node:hover rect,.node:focus-visible rect{stroke:var(--brand)}
+.node.on rect{stroke:var(--acc);stroke-width:4;fill:var(--b2)}
+.node text{fill:var(--ink);font:700 13px "PT Sans",sans-serif}.node .s{font-weight:400;fill:var(--mut);font-size:11.5px}
+.pipe{fill:none;stroke-width:5;stroke-linecap:round}
+.flow{fill:none;stroke-width:2;stroke:#fff;stroke-dasharray:3 14;opacity:.85;animation:f 1.6s linear infinite}
+@keyframes f{to{stroke-dashoffset:-34}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.zone{font:700 11px "PT Sans",sans-serif;fill:var(--mut);letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:12px}
+.detail>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.detail .in{padding:16px 18px 18px}.detail h3{margin:0 0 4px;font-size:22px;line-height:1.2}
+.kicker{display:inline-block;background:var(--acc);color:#10202a;font-weight:700;font-size:13px;padding:2px 10px;border-radius:6px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+ol.steps{margin:8px 0 0;padding-left:22px}ol.steps li{margin:4px 0}
+.thumbs{display:flex;gap:6px;padding:8px 18px 0;overflow-x:auto}
+.thumbs button{flex:none;border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:64px;height:48px;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--acc)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
 @media(max-width:860px){.two,.plate{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -74,8 +99,20 @@ footer{color:var(--mut);font-size:13px}
   </div>
 </div></header>
 
-<section class="band"><div class="wrap">
-  <h2>Узлы станции</h2>
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2>Схема станции</h2>
+    <p class="hint">Нажмите на узел: откроются фото, параметры и что делать.</p>
+    <div class="fig">
+      <svg id="sch" viewBox="0 0 640 640" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Схема станции газоснабжения"></svg>
+      <div class="legend"><span><i style="background:#2b8fd6"></i>O₂ 15 бар</span><span><i style="background:#22303a"></i>N₂ 30 бар</span><span><i style="background:#e0a400"></i>воздух 16 бар</span><span><i style="background:#7d8792"></i>пневмосеть 7 бар</span></div>
+    </div>
+  </div>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Все фото</h2>
   <p class="hint">Листайте фото вбок.</p>
   <div class="gal" id="gal"></div>
   <div class="gnav"><button id="gp" aria-label="Назад">‹</button><button id="gn" aria-label="Дальше">›</button></div>
@@ -130,6 +167,70 @@ footer{color:var(--mut);font-size:13px}
 {
 const G=[['overview','Площадка под навесом: сосуды O₂ и N₂'],['n2_vap2','Ёмкость азота с испарителем'],['o2_top','Арматура сосуда кислорода'],['o2_reg','Редуктор и манометр кислорода'],['c16_unit','Компрессорная станция 16 бар'],['dryer','Осушитель сжатого воздуха'],['filters3','Ступени фильтрации воздуха'],['hmi','Панель управления компрессора'],['drop2','Опуски к станку: кран на каждой линии'],['overview2','Общий вид площадки']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const N=[
+ {id:'n2',x:20,y:40,w:180,h:60,t:'Ёмкость N₂',s:'500 л · до 3,45 МПа',zone:1,img:['n2_front','n2_vap2'],kick:'Источник',
+  kv:[['Рабочее давление','3,0–3,3 МПа'],['Чистота','99,999 %'],['Заправка','при уровне 20 % и менее']],
+  steps:['Проверить давление по манометру: 3,0–3,3 МПа','Серый (газосброс) и верхний синий (заправочный) — закрыты','Нижний синий (жидкостный) и зелёный (наддув) — открыты','Не касаться обмёрзших деталей']},
+ {id:'n2v',x:20,y:150,w:180,h:60,t:'Испаритель N₂',s:'атмосферный, с коллектором',img:['n2_vap'],kick:'Газификация',
+  kv:[['Выход','не менее 3,0 МПа на станок']],
+  steps:['Открыть синий вентиль коллектора на магистраль N₂','Остальные вентили коллектора — по схеме, закрыты','Иней на испарителе при работе — норма']},
+ {id:'o2',x:230,y:40,w:180,h:60,t:'Дьюар O₂',s:'DPL450 · 210 л · до 2,3 МПа',img:['o2_top','o2_gauge'],kick:'Источник',
+  kv:[['Чистота','99,95 %'],['Без масла','руки и перчатки чистые'],['Заправка','при уровне 20 % и менее']],
+  steps:['Серый (жидкостный) и зелёный у регулятора (наддув) — открыты','Второй зелёный (газовый) и синий (газосброс) — закрыты','Вентили открывать плавно, без ключей']},
+ {id:'o2v',x:230,y:150,w:180,h:60,t:'Испаритель O₂',s:'с редуктором → 1,5 МПа',img:['o2_reg'],kick:'Газификация',
+  kv:[['Выход','1,5 МПа на станок'],['Манометр','0–2,5 МПа']],
+  steps:['Выставить редуктором 1,5 МПа','Регулировать только без масла на руках','Шипение или запах — закрыть жидкостный вентиль Дьюара']},
+ {id:'cmp',x:440,y:40,w:180,h:60,t:'Компрессорная 16 бар',s:'компрессор, ресивер, осушитель',img:['c16_unit','hmi','dryer','rec_bottom'],kick:'Сжатый воздух',
+  kv:[['Рабочее давление','1,4–1,6 МПа'],['Пуск','автоматический']],
+  steps:['Пуск и останов — с панели HMI','Перед обслуживанием отключить автомат в щите и повесить плакат','Сливать конденсат из ресивера по графику']},
+ {id:'ads',x:440,y:150,w:180,h:60,t:'Осушитель воздуха',s:'адсорбционный A/B + фильтры',img:['v2_46_5','v1_11'],kick:'Подготовка воздуха',
+  kv:[['Назначение','глубокая осушка и очистка'],['Место','в цехе, перед станками']],
+  steps:['Колонны переключаются автоматически','Индикаторы фильтров — следить за перепадом','Замена картриджей — по заявке в сервис']},
+ {id:'mag',x:150,y:290,w:340,h:60,t:'Магистрали O₂ · N₂ · AIR',s:'медь по фермам цеха · 199 м',img:['pipes_in','v2_11'],kick:'Трубопроводы',
+  kv:[['Материал','медные трубы'],['Ввод в цех','с теплоизоляцией и маркировкой']],
+  steps:['Не вешать грузы на трубы','Следить за целостностью изоляции на вводе','При утечке — закрыть вентиль источника']},
+ {id:'drop',x:150,y:410,w:340,h:60,t:'Опуски к станкам',s:'кран + манометр на каждой линии',img:['drop2','v1_1','v2_30_5'],kick:'Подключение',
+  kv:[['На станок','O₂ 1,5 · N₂ ≥ 3,0 · AIR 1,5 МПа'],['Работа','газы поочерёдно']],
+  steps:['Открыть кран нужного газа перед резкой','Сверить давление с таблицей','После смены — краны закрыть']},
+ {id:'l3',x:150,y:540,w:160,h:60,t:'Станок 1',s:'лазерная резка',img:['overview2'],kick:'Потребитель',kv:[['Газы','O₂, N₂, AIR']],steps:['Подключён через свой опуск']},
+ {id:'l5',x:330,y:540,w:160,h:60,t:'Станок 2',s:'лазерная резка',img:['overview2'],kick:'Потребитель',kv:[['Газы','O₂, N₂, AIR']],steps:['Подключён через свой опуск']},
+ {id:'pn',x:520,y:410,w:110,h:60,t:'Пневмосеть',s:'0,7 МПа',img:['c7_unit','rec_top','filters3'],kick:'Отдельная линия',
+  kv:[['Давление','0,7 МПа'],['Назначение','пневматика станков']],
+  steps:['Своя компрессорная, не связана с линией 16 бар','Сливать конденсат из ресивера','Фильтры на трубе PPR — менять по индикатору']}
+];
+const P=[['n2','M110 100 V150'],['n2','M110 210 V250 H240 V290'],['o2','M320 100 V150'],['o2','M320 210 V290'],['air','M530 100 V150'],['air','M530 210 V250 H400 V290'],
+ ['n2','M240 350 V410'],['o2','M320 350 V410'],['air','M400 350 V410'],['mix','M230 470 V540'],['mix','M410 470 V540'],['pn','M575 470 V570 H490']];
+const M={n2:[8,40,108,58,'Ёмкость N₂','до 3,45 МПа'],n2v:[8,140,108,58,'Испаритель N₂','коллектор'],o2:[126,40,108,58,'Дьюар O₂','до 2,3 МПа'],o2v:[126,140,108,58,'Испаритель O₂','→ 1,5 МПа'],
+ cmp:[244,40,108,58,'Компрессор','16 бар'],ads:[244,140,108,58,'Осушитель','адсорбц. A/B'],mag:[40,270,280,58,'Магистрали O₂·N₂·AIR','медь · 199 м'],
+ drop:[40,390,210,58,'Опуски к станкам','кран + манометр'],pn:[262,390,90,58,'Пневмосеть','0,7 МПа'],l3:[40,510,100,58,'Станок 1','резка'],l5:[150,510,100,58,'Станок 2','резка']};
+const PM=[['n2','M62 98 V140'],['n2','M62 198 V234 H130 V270'],['o2','M180 98 V140'],['o2','M180 198 V270'],['air','M298 98 V140'],['air','M298 198 V234 H230 V270'],
+ ['n2','M120 328 V390'],['o2','M160 328 V390'],['air','M200 328 V390'],['mix','M90 448 V510'],['mix','M200 448 V510'],['pn','M307 448 V539 H250']];
+const COL={n2:'#22303a',o2:'#2b8fd6',air:'#e0a400',mix:'#0b4f6c',pn:'#7d8792'};
+const sch=document.getElementById('sch'),det=document.getElementById('detail');
+let cur='o2';
+function draw(){
+ const mob=sch.clientWidth<560;
+ sch.setAttribute('viewBox',mob?'0 0 360 590':'0 0 640 640');
+ const nodes=N.map(n=>{if(!mob)return n;const m=M[n.id];return {...n,x:m[0],y:m[1],w:m[2],h:m[3],t:m[4],s:m[5]}});
+ const pp=mob?PM:P,fs=mob?13:13,pad=mob?9:12;
+ let h=`<text class="zone" x="${mob?8:20}" y="26">${mob?'НАВЕС И КОМПРЕССОРНАЯ':'ПЛОЩАДКА ПОД НАВЕСОМ И КОМПРЕССОРНАЯ'}</text><text class="zone" x="${mob?8:20}" y="${mob?258:278}">ЦЕХ</text>`;
+ h+=pp.map(([g,d])=>`<path class="pipe" d="${d}" stroke="${COL[g]}"/><path class="flow" d="${d}"/>`).join('');
+ h+=nodes.map(n=>`<g class="node${n.id===cur?' on':''}" tabindex="0" role="button" data-id="${n.id}" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/><text x="${n.x+pad}" y="${n.y+25}" style="font-size:${fs}px">${esc(n.t)}</text><text class="s" x="${n.x+pad}" y="${n.y+44}">${esc(n.s)}</text></g>`).join('');
+ sch.innerHTML=h;
+}
+new ResizeObserver(draw).observe(sch);
+function show(id,k=0){
+ const n=N.find(x=>x.id===id);if(!n)return;cur=id;
+ sch.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+ det.innerHTML=`<img src="img/${esc(n.img[k])}.jpg" alt="${esc(n.t)}">`+(n.img.length>1?`<div class="thumbs">${n.img.map((m,i)=>`<button aria-pressed="${i===k}" data-k="${i}" aria-label="Фото ${i+1}"><img src="img/${esc(m)}.jpg" alt=""></button>`).join('')}</div>`:'')+
+ `<div class="in"><span class="kicker">${esc(n.kick)}</span><h3>${esc(n.t)}</h3><div class="hint" style="margin:0">${esc(n.s)}</div><dl class="kv">${n.kv.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><b>Что делать</b><ol class="steps">${n.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+ det.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',()=>show(id,+b.dataset.k)));
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+}
+sch.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)show(g.dataset.id)});
+sch.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g.dataset.id)}});
+draw();const st=(location.hash||'').slice(1);show(N.some(n=>n.id===st)?st:'o2');
 const gal=document.getElementById('gal');
 gal.innerHTML=G.map(([f,c])=>`<figure><img src="img/${esc(f)}.jpg" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('');
 const step=d=>gal.scrollBy({left:d*(gal.querySelector('figure').offsetWidth+12),behavior:'smooth'});
