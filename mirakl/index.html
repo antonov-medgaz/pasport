@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Паспорт медгазов — Миракл</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: инженерный, спокойный, для персонала клиники у шкафа с телефоном в руке
+   IDEA: заводская табличка оборудования + упрощённая технологическая схема (P&ID)
+   PICTURE: живая схема газов от рамп до консолей; нажатие на узел открывает его карточку
+   COLOUR and TYPE: фирменный синий #0b4f6c, белый, жёлтый акцент; цвета газов O₂/CO₂/N₂; PT Sans
+   LAYOUT: шапка-табличка, схема, карточка узла, давления, аварийный блок, видео, контакты */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c1a21);--ink:light-dark(#10202a,#e8f0f3);--mut:light-dark(#4a5560,#9fb2bb);
+ --brand:#0b4f6c;--brand2:light-dark(#dbe9ef,#14384a);--line:light-dark(#cfdbe1,#24414f);--card:light-dark(#f3f5f6,#11252f);
+ --acc:#f3da0b;--red:light-dark(#a3221c,#ff7b72);--redbg:light-dark(#fbeceb,#3a1513);
+ --o2:#2b8fd6;--co2:#7d8792;--n2:light-dark(#22303a,#c9d3d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--brand);color:#fff}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}
+.brand svg{flex:none}
+.brand small{display:block;font-weight:400;opacity:.8;font-size:13px;letter-spacing:0}
+.plate{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "PT Sans Narrow","PT Sans",sans-serif;margin:0 0 10px;text-wrap:balance}
+.sub{opacity:.88;max-width:60ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.tag b{color:var(--acc)}
+.spec{border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:14px 16px;font-size:14px}
+.spec div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.spec div:last-child{border:0}.spec span{opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+h2{font:700 26px/1.15 "PT Sans",sans-serif;margin:0 0 6px;color:var(--brand)}
+:root[data-theme=dark] h2{color:#8fc9e3}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#8fc9e3}}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.fig{position:relative;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.fig svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}
+.node rect{fill:var(--bg);stroke:var(--line);stroke-width:2;transition:stroke .2s,fill .2s}
+.node:hover rect,.node:focus rect{stroke:var(--brand)}
+.node.on rect{stroke:var(--acc);stroke-width:4;fill:var(--brand2)}
+.node:focus{outline:none}
+.node text{fill:var(--ink);font:700 13px "PT Sans",sans-serif}
+.node .s{font-weight:400;fill:var(--mut);font-size:11.5px}
+.pipe{fill:none;stroke-width:5;stroke-linecap:round}
+.flow{fill:none;stroke-width:2;stroke:#fff;stroke-dasharray:3 14;opacity:.85;animation:f 1.6s linear infinite}
+@keyframes f{to{stroke-dashoffset:-34}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.zone{font:700 11px "PT Sans",sans-serif;fill:var(--mut);letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:12px}
+.detail img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.detail .in{padding:16px 18px 18px}
+.detail h3{margin:0 0 4px;font-size:22px;line-height:1.2}
+.kicker{display:inline-block;background:var(--acc);color:#10202a;font-weight:700;font-size:13px;padding:2px 10px;border-radius:6px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+ol.steps{margin:8px 0 0;padding-left:22px}ol.steps li{margin:4px 0}
+.thumbs{display:flex;gap:6px;padding:8px 18px 0;overflow-x:auto}
+.thumbs button{flex:none;border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:64px;height:48px;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--acc)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:700;font-size:13px}
+td.n{white-space:nowrap;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.alarm{background:var(--redbg);border-left:6px solid var(--red);border-radius:12px;padding:18px 20px}
+.alarm h2{color:var(--red)!important}
+.alarm ol{margin:8px 0 0;padding-left:22px}.alarm li{margin:5px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+video{width:100%;max-width:360px;border-radius:14px;background:#000;display:block}
+.contact{background:var(--brand);color:#fff;border-radius:14px;padding:20px}
+.contact .big{font:700 clamp(26px,4vw,34px)/1.1 "PT Sans",sans-serif;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--acc);color:#10202a;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+.btn:focus-visible,.thumbs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:860px){.grid,.two,.plate{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12"/><path d="M60 8 A52 52 0 0 1 112 60" fill="none" stroke="#f3da0b" stroke-width="12"/><path d="M36 91 L60 30 L84 91" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><path d="M45 60 L45 77 L60 68.5Z M75 60 L75 77 L60 68.5Z" fill="#10202a" stroke="#0b4f6c" stroke-width="2.5"/></svg>
+    <div>АНТОНОВ<small>медицинские газы</small></div>
+  </div>
+  <div class="plate">
+    <div>
+      <h1>Паспорт системы медицинских газов</h1>
+      <div class="sub">Клиника ЭКО ОсОО «МРЦ Миракл», г. Бишкек, ул. Валиханова 5/4, 2-й этаж. Нажмите на любой узел схемы — откроются фото, давление и что делать.</div>
+      <div class="tags"><span class="tag"><b>O₂</b> кислород</span><span class="tag"><b>CO₂</b> диоксид углерода</span><span class="tag"><b>N₂</b> азот</span><span class="tag">без сжатого воздуха и вакуума</span></div>
+    </div>
+    <div class="spec">
+      <div><span>Договор</span><b>№ ИП-36/2026</b></div>
+      <div><span>Шифр</span><b>36/2026-МГ</b></div>
+      <div><span>Норматив</span><b>ГОСТ Р ИСО 7396-1</b></div>
+      <div><span>Монтаж и сервис</span><b>ИП Антонов Д.А.</b></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <h2>Схема системы</h2>
+    <p class="hint">Упрощённая схема: от рамп на улице до консолей на 2-м этаже.</p>
+    <div class="fig">
+      <svg id="sch" viewBox="0 0 640 600" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Схема системы медгазов"></svg>
+      <div class="legend"><span><i style="background:var(--o2)"></i>O₂ · 4 бар</span><span><i style="background:var(--co2)"></i>CO₂</span><span><i style="background:var(--n2)"></i>N₂</span><span>после шкафа редуцирования — 1 бар</span></div>
+    </div>
+  </div>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Рабочие давления</h2>
+    <p class="hint">Сверяйте с манометрами при ежедневном осмотре.</p>
+    <table>
+      <thead><tr><th>Газ</th><th>Магистраль после рампы</th><th>На розетке</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:var(--o2)"></span>Кислород O₂</td><td class="n">0,4 МПа · 4 бар</td><td class="n">0,4 МПа · 4 бар</td></tr>
+        <tr><td><span class="dot" style="background:var(--co2)"></span>Диоксид углерода CO₂</td><td class="n">0,4–0,5 МПа</td><td class="n">0,1 МПа · 1 бар</td></tr>
+        <tr><td><span class="dot" style="background:var(--n2)"></span>Азот N₂</td><td class="n">0,4–0,5 МПа</td><td class="n">0,1 МПа · 1 бар</td></tr>
+      </tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">Переключать плечо рампы O₂ и N₂ при давлении на входе 1,0 МПа; CO₂ — как только давление начало падать. Остаток в баллоне — не менее 0,05 МПа.</p>
+  </div>
+  <div class="alarm">
+    <h2>Утечка, пожар, авария</h2>
+    <ol>
+      <li>Закройте кран рабочего плеча рампы или кран газа в зональном клапанном шкафу.</li>
+      <li>Проветрите помещение и выйдите из него: CO₂ и N₂ вытесняют кислород.</li>
+      <li>Ничего не подтягивайте под давлением.</li>
+      <li>Пожар — звоните <b>101</b>.</li>
+      <li>Сообщите ответственному клиники и в сервис: <b>+996 550 621 760</b>.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div>
+    <h2>Видеоинструкция</h2>
+    <p class="hint">3 минуты: рампы, замена баллонов, шкаф редуцирования, ЗКК и консоли.</p>
+    <video src="video.mp4" poster="img/poster.jpg" controls playsinline preload="none"></video>
+  </div>
+  <div class="contact">
+    <div style="opacity:.85">Заправка, замена баллонов, сервис</div>
+    <div class="big">+996 550 621 760</div>
+    <div style="opacity:.85;margin-top:4px">WhatsApp · Telegram · Saizel50@gmail.com</div>
+    <div class="btns">
+      <a class="btn" href="https://wa.me/996550621760?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9A%D0%BB%D0%B8%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%9C%D0%B8%D1%80%D0%B0%D0%BA%D0%BB%2C%20%D0%BC%D0%B5%D0%B4%D0%B3%D0%B0%D0%B7%D1%8B%3A%20">Написать в WhatsApp</a>
+      <a class="btn ghost" href="https://t.me/+996550621760">Telegram</a>
+      <a class="btn ghost" href="https://www.instagram.com/antonov.medgaz/">@antonov.medgaz</a>
+    </div>
+    <div style="margin-top:14px;font-size:14px;opacity:.85">Ответственный в клинике: ФИО и телефон вписываются администрацией.</div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Монтаж: ИП Антонов Д.А., г. Бишкек, ул. Маяковского 13/1 · Схема упрощённая, полная инструкция — 36/2026-МГ-ИЭ.</div></footer>
+
+<script>
+{
+const N=[
+ {id:'co2r',x:20,y:40,w:180,h:64,t:'Рампа CO₂',s:'серый шкаф · 3 + 3',zone:'УЛИЦА',
+  img:['ramp_co2','ramp_all'],kick:'Источник',
+  kv:[['Баллоны','3 + 3, переключение вручную'],['Особенность','подогреватель редуктора'],['На выходе','0,4–0,5 МПа']],
+  steps:['Включите подогреватель за 5–10 мин до подачи газа','Откройте вентили баллонов рабочего плеча','Откройте кран плеча: рычаг вдоль трубы','Переключайте плечо, как только давление начало падать']},
+ {id:'o2r',x:230,y:40,w:180,h:64,t:'Рампа O₂',s:'синий шкаф · 3 + 3',
+  img:['ramp_o2','ramp_all'],kick:'Источник',
+  kv:[['Баллоны','3 + 3, переключение вручную'],['На выходе','0,4 МПа · 4 бар'],['Переключать при','1,0 МПа на входе']],
+  steps:['Медленно откройте вентили баллонов рабочего плеча','Откройте кран плеча','Проверьте 4 бар на выходном манометре','Резервное плечо: баллоны полные, кран закрыт']},
+ {id:'n2r',x:440,y:40,w:180,h:64,t:'Рампа N₂',s:'чёрный шкаф · 3 + 3',
+  img:['ramp_n2','ramp_all'],kick:'Источник',
+  kv:[['Баллоны','3 + 3, переключение вручную'],['На выходе','0,4–0,5 МПа'],['Переключать при','1,0 МПа на входе']],
+  steps:['Откройте вентили баллонов рабочего плеча','Откройте кран плеча','Замена: открыть резервное плечо, закрыть пустое, сменить баллоны','Запишите замену в журнал']},
+ {id:'mag',x:180,y:196,w:280,h:58,t:'Магистрали O₂ · CO₂ · N₂',s:'медь, по фасаду и за потолком',zone:'ФАСАД → 2 ЭТАЖ',
+  img:['facade2','ceiling'],kick:'Трубопроводы',
+  kv:[['Материал','медные трубы, пайка'],['Трасса','фасад, подвесной потолок 2-го этажа']],
+  steps:['Не вешать грузы на трубы','Не повреждать подвесной потолок над трассой','При шипении — закрыть кран плеча рампы и вызвать сервис']},
+ {id:'zkk',x:40,y:330,w:250,h:64,t:'Зональный клапанный шкаф',s:'Area Valve Control Box · O₂, CO₂',zone:'2 ЭТАЖ',
+  img:['zkk_open','zkk_closed'],kick:'Аварийное отключение',
+  kv:[['Краны','O₂ и CO₂ этажа'],['Норма','краны открыты, дверца закрыта']],
+  steps:['Закрывать только при аварии: пожар, разрыв трубы, сильная утечка','Ручка вдоль трубы — открыто, поперёк — закрыто','После закрытия сразу сообщить ответственному и в сервис']},
+ {id:'reg',x:350,y:330,w:250,h:64,t:'Шкаф редуцирования',s:'Gas Regulator Box · N₂, CO₂ → 1 бар',
+  img:['regbox_open','reg_gauges'],kick:'Для инкубаторов',
+  kv:[['Вход','0,4–0,5 МПа'],['Выход','0,1 МПа · 1 бар'],['Узлы','N₂ слева, CO₂ справа']],
+  steps:['Откройте входной кран','Ручкой INCREASE выставьте 1 бар на выходном манометре','Откройте выходной кран','Без необходимости настройку не менять']},
+ {id:'cw',x:40,y:480,w:250,h:64,t:'Консоли палат',s:'газовые розетки + электророзетки',
+  img:['console2','console_room'],kick:'Точки подключения',
+  kv:[['Газ','по маркировке на кольце розетки'],['O₂','4 бар']],
+  steps:['Вставьте штекер того же газа до щелчка','Отключение: нажмите кольцо и выньте штекер','Шипит пустая розетка — вызовите сервис']},
+ {id:'cl',x:350,y:480,w:250,h:64,t:'Консоли лаборатории',s:'4 розетки: N₂ и CO₂ для инкубаторов',
+  img:['console4'],kick:'Точки подключения',
+  kv:[['N₂, CO₂','1 бар'],['Подключение','только по маркировке газа']],
+  steps:['Подключайте инкубатор только к розетке своего газа','Давление на инкубаторе ниже нормы — проверьте шкаф редуцирования','Не тяните за шланги']}
+];
+const P=[
+ ['o2','M320 104 V196'],['co2','M110 104 V150 H250 V196'],['n2','M530 104 V150 H390 V196'],
+ ['o2','M240 254 V292 H140 V330'],['co2','M300 254 V300 H200 V330'],
+ ['co2','M340 254 V300 H440 V330'],['n2','M400 254 V292 H520 V330'],
+ ['o2','M165 394 V480'],['n2','M440 394 V480'],['co2','M510 394 V480']
+];
+
+const M={co2r:[8,40,108,60,'Рампа CO₂','серый · 3+3'],o2r:[126,40,108,60,'Рампа O₂','синий · 3+3'],n2r:[244,40,108,60,'Рампа N₂','чёрный · 3+3'],
+ mag:[60,190,240,56,'Магистрали','медь · фасад, потолок'],zkk:[8,320,164,60,'ЗКК','O₂, CO₂ · аварийный'],reg:[188,320,164,60,'Шкаф редуцир.','N₂, CO₂ → 1 бар'],
+ cw:[8,470,164,60,'Консоли палат','розетки газа'],cl:[188,470,164,60,'Лаборатория','N₂, CO₂ · 1 бар']};
+const PM=[['o2','M180 100 V190'],['co2','M62 100 V150 H150 V190'],['n2','M298 100 V150 H210 V190'],
+ ['o2','M130 246 V284 H70 V320'],['co2','M160 246 V296 H120 V320'],['co2','M200 246 V296 H240 V320'],['n2','M230 246 V284 H300 V320'],
+ ['o2','M90 380 V470'],['n2','M240 380 V470'],['co2','M300 380 V470']];
+const sch=document.getElementById('sch'),det=document.getElementById('detail');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='o2r';
+function draw(){
+  const mobile=sch.clientWidth<560;
+  sch.setAttribute('viewBox',mobile?'0 0 360 560':'0 0 640 600');
+  const nodes=N.map(n=>{if(!mobile)return n;const m=M[n.id];return {...n,x:m[0],y:m[1],w:m[2],h:m[3],t:m[4],s:m[5]}});
+  const pipes=mobile?PM:P, fs=mobile?14:13;
+  let h=`<text class="zone" x="${mobile?8:20}" y="26">УЛИЦА · ШКАФЫ РАМП</text><text class="zone" x="${mobile?8:20}" y="${mobile?176:182}">ФАСАД</text><text class="zone" x="${mobile?8:20}" y="${mobile?308:318}">2 ЭТАЖ</text><text class="zone" x="${mobile?8:20}" y="${mobile?458:468}">ПАЛАТЫ И ЛАБОРАТОРИЯ</text>`;
+  h+=pipes.map(([g,d])=>`<path class="pipe" d="${d}" stroke="var(--${g})"/><path class="flow" d="${d}"/>`).join('');
+  h+=nodes.map(n=>`<g class="node${n.id===cur?' on':''}" tabindex="0" role="button" data-id="${n.id}" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/><text x="${n.x+(mobile?10:14)}" y="${n.y+(mobile?25:27)}" style="font-size:${fs}px">${esc(n.t)}</text><text class="s" x="${n.x+(mobile?10:14)}" y="${n.y+(mobile?45:47)}">${esc(n.s)}</text></g>`).join('');
+  sch.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe(sch);
+function show(id,k=0){
+  const n=N.find(x=>x.id===id);if(!n)return;
+  cur=id;sch.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+  det.innerHTML=`<img src="img/${esc(n.img[k])}.jpg" alt="${esc(n.t)}">`+
+   (n.img.length>1?`<div class="thumbs">${n.img.map((m,i)=>`<button aria-pressed="${i===k}" data-k="${i}" aria-label="Фото ${i+1}"><img src="img/${esc(m)}.jpg" alt=""></button>`).join('')}</div>`:'')+
+   `<div class="in"><span class="kicker">${esc(n.kick)}</span><h3>${esc(n.t)}</h3><div class="hint" style="margin:0">${esc(n.s)}</div>`+
+   `<dl class="kv">${n.kv.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`+
+   `<b>Что делать</b><ol class="steps">${n.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;
+  det.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',()=>show(id,+b.dataset.k)));
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+}
+sch.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)show(g.dataset.id)});
+sch.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g.dataset.id)}});
+draw();const start=(location.hash||'').slice(1);
+show(N.some(n=>n.id===start)?start:'o2r');
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(N.some(n=>n.id===id))show(id)});
+}
+</script>
+</body>
+</html>
