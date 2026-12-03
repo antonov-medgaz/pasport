@@ -161,7 +161,7 @@ function render(){
 }
 function pick(id){
   cur=id;const o=O.find(x=>x.id===id);render();
-  if(map&&o){Object.entries(mk).forEach(([k,m])=>m.setIcon(icon(k===id)));map.flyTo([o.lat,o.lng],o.c==='Бишкек'?12:9,{duration:.8});mk[id].openPopup()}
+  if(map&&o){Object.entries(mk).forEach(([k,m])=>m.setIcon(icon(k===id)));map.flyTo([o.lat,o.lng],12,{duration:.8});mk[id].openPopup()}
 }
 const icon=on=>window.L?L.divIcon({className:'',html:`<div class="pin${on?' on':''}"></div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]}):null;
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;f=b.dataset.f;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render();
